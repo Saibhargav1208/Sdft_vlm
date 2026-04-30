@@ -1,0 +1,42 @@
+model:
+  name: "Qwen/Qwen2-VL-2B-Instruct"
+  torch_dtype: "bfloat16"
+  device_map: "auto"
+
+training:
+  learning_rate: 1e-5
+  batch_size: 4
+  gradient_accumulation_steps: 4
+  max_epochs: 3
+  warmup_ratio: 0.1
+  max_seq_len: 512
+  save_steps: 100
+  eval_steps: 100
+  output_dir: "./checkpoints/qwen2vl_2b_sdft"
+
+sdft:
+  # Number of on-policy rollout tokens sampled from student
+  rollout_max_new_tokens: 128
+  # Temperature for student sampling (on-policy)
+  student_temperature: 1.0
+  # KL loss coefficient
+  kl_coeff: 1.0
+  # Number of demonstrations per query for teacher conditioning
+  num_demonstrations: 1
+
+data:
+  # List of task configs for continual learning
+  tasks:
+    - name: "vqa"
+      dataset: "HuggingFaceM4/NoCaps"
+      split: "validation"
+    - name: "captioning"
+      dataset: "nlphuji/flickr30k"
+      split: "test"
+  demonstration_pool_size: 1000
+  num_workers: 4
+
+logging:
+  use_wandb: false
+  project_name: "sdft-vlm"
+  run_name: "qwen2vl-2b-sdft"
